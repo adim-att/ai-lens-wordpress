@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in AI Lens doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems: please don't use this form.** Email security@adim.cc instead (see SECURITY.md).
+        If your site has a problem right now, switch on safe mode first: AI Lens → Tools, or `define( 'AI_LENS_SAFE_MODE', true );` in wp-config.php.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to AI Lens → ...
+        2. Click ...
+        3. See ...
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: AI Lens, WordPress and PHP versions.
+      placeholder: AI Lens 1.2.0, WordPress 7.2, PHP 8.2
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Hosting and plugins
+      description: Host, caching or CDN (e.g. Cloudflare), security and SEO plugins, theme.
+  - type: textarea
+    id: error
+    attributes:
+      label: Last error from AI Lens → Tools (if any)
+      render: text
