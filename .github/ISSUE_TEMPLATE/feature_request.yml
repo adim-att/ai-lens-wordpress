@@ -1,0 +1,19 @@
+name: Feature request or new bot
+description: Suggest an improvement, or a new AI crawler / AI assistant to add.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+  - type: textarea
+    id: bot
+    attributes:
+      label: New bot details (if suggesting a crawler)
+      description: Name / User-Agent token, company, purpose (training, search or assistant), link to official documentation, published IP list if any.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/adim-att/ai-lens-wordpress/security/advisories/new
+    about: Please report security problems privately (or email security@adim.cc), never in a public issue.
+  - name: Documentation and FAQ
+    url: https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/faq.md
+    about: Many questions are answered here.
