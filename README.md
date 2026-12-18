@@ -7,6 +7,8 @@
 ![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b)
 ![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
 
+🌐 **Website:** [adim-att.github.io/ai-lens-wordpress](https://adim-att.github.io/ai-lens-wordpress/) · ⬇️ **[Download v1.2.0 (beta)](https://github.com/adim-att/ai-lens-wordpress/releases/download/v1.2.0/ai-lens-1.2.0.zip)** · SHA-256 `49b6a49c22891d75522e21ad7591be2ba77c6fc93ca56fc1229be7b164dbb14a`
+
 > [!WARNING]
 > **Beta software.** AI Lens has so far been tested on test sites only, not yet on real, busy websites. It is provided as is, without warranty. Please keep backups and try it on a staging copy of your site first. Read the [disclaimer](DISCLAIMER.md) before using it.
 

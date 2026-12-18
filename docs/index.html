@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Lens (beta): see your WordPress site the way AI sees it</title>
+<meta name="description" content="AI Lens is a free, open-source WordPress plugin (beta). Scan pages as AI crawlers see them, watch which AI bots visit, catch fake bots, and decide what AI may read. No tracking, no personal data." />
+<link rel="canonical" href="https://adim-att.github.io/ai-lens-wordpress/" />
+<meta name="theme-color" content="#0a0e13" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AI Lens (beta): see your WordPress site the way AI sees it" />
+<meta property="og:description" content="Free, open-source WordPress plugin: scan pages as AI crawlers see them, watch AI bots, catch fakes, control what AI may read." />
+<meta property="og:url" content="https://adim-att.github.io/ai-lens-wordpress/" />
+<meta property="og:image" content="https://adim-att.github.io/ai-lens-wordpress/images/scan-summary.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e13'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%233ee6a8' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%2358b7ff'/%3E%3C/svg%3E" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Lens",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "WordPress plugin",
+  "operatingSystem": "WordPress 6.2+, PHP 7.4+",
+  "softwareVersion": "1.2.0 (beta)",
+  "datePublished": "2026-12-17",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "downloadUrl": "https://github.com/adim-att/ai-lens-wordpress/releases/download/v1.2.0/ai-lens-1.2.0.zip",
+  "codeRepository": "https://github.com/adim-att/ai-lens-wordpress",
+  "url": "https://adim-att.github.io/ai-lens-wordpress/",
+  "image": "https://adim-att.github.io/ai-lens-wordpress/images/scan-summary.png",
+  "description": "Free, open-source WordPress plugin (beta) that shows what AI crawlers see, counts AI bot visits without personal data, detects fake bots and controls what AI may read.",
+  "author": { "@type": "Person", "name": "Adim", "url": "https://github.com/adim-att" }
+}
+</script>
+<style>
+:root {
+	--bg: #0a0e13;
+	--surface: #10161e;
+	--surface-2: #151d28;
+	--border: #233041;
+	--text: #d8e0ea;
+	--muted: #8c9aad;
+	--green: #3ee6a8;
+	--blue: #58b7ff;
+	--amber: #ffb454;
+	--red: #ff6b6b;
+	--mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+	--sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+	--radius: 12px;
+	--wrap: 1120px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+	margin: 0;
+	background:
+		radial-gradient(1100px 520px at 85% -10%, rgba(88, 183, 255, 0.10), transparent 60%),
+		radial-gradient(900px 480px at -10% 10%, rgba(62, 230, 168, 0.08), transparent 60%),
+		var(--bg);
+	color: var(--text);
+	font: 16px/1.65 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+code, pre, kbd { font-family: var(--mono); }
+code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 0.88em; color: #e7f0fb; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 22px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--green); color: #002; padding: 8px 14px; border-radius: 8px; z-index: 99; }
+.skip:focus { left: 12px; }
+
+/* Header */
+header.top {
+	position: sticky; top: 0; z-index: 20;
+	background: rgba(10, 14, 19, 0.82);
+	backdrop-filter: blur(10px);
+	border-bottom: 1px solid var(--border);
+}
+.top .wrap { display: flex; align-items: center; gap: 18px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 700 18px/1 var(--mono); letter-spacing: 0.02em; }
+.brand:hover { text-decoration: none; }
+.brand svg { width: 26px; height: 26px; }
+.pill { display: inline-block; font: 700 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; }
+.pill-beta { color: #1a1200; background: var(--amber); }
+nav.links { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+nav.links a { color: var(--muted); font: 500 14px/1 var(--mono); padding: 8px 10px; border-radius: 8px; }
+nav.links a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+nav.links a.gh { color: var(--text); border: 1px solid var(--border); }
+@media (max-width: 900px) { nav.links a:not(.gh) { display: none; } }
+
+/* Beta banner */
+.beta-banner { border-bottom: 1px solid #4a3412; background: linear-gradient(90deg, rgba(255, 180, 84, 0.14), rgba(255, 180, 84, 0.05)); }
+.beta-banner .wrap { display: flex; gap: 12px; align-items: flex-start; padding-top: 12px; padding-bottom: 12px; font-size: 14.5px; color: #f3dcbc; }
+.beta-banner strong { color: var(--amber); }
+
+/* Hero */
+.hero { padding: 72px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+@media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; } }
+.eyebrow { font: 600 13px/1 var(--mono); color: var(--green); letter-spacing: 0.12em; text-transform: uppercase; }
+h1 { font: 800 clamp(34px, 5vw, 54px)/1.08 var(--sans); letter-spacing: -0.02em; margin: 14px 0 18px; }
+h1 .grad { background: linear-gradient(90deg, var(--green), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { font-size: 19px; color: #b9c5d4; max-width: 600px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 18px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; font: 600 15px/1 var(--sans); padding: 13px 18px; border-radius: 10px; border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+.btn:hover { text-decoration: none; border-color: #36475d; background: var(--surface-2); }
+.btn-primary { background: var(--green); color: #00281a; border-color: var(--green); }
+.btn-primary:hover { background: #63f0bd; border-color: #63f0bd; }
+.btn svg { width: 18px; height: 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip { font: 500 12.5px/1 var(--mono); color: var(--muted); border: 1px solid var(--border); background: rgba(16, 22, 30, 0.7); padding: 7px 10px; border-radius: 8px; }
+.chip b { color: var(--text); font-weight: 600; }
+
+/* Terminal */
+.term { background: #070a0e; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(62, 230, 168, 0.05); overflow: hidden; }
+.term-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #2a3646; display: block; }
+.term-bar span { margin-left: 10px; font: 12px/1 var(--mono); color: var(--muted); }
+.term pre { margin: 0; padding: 18px 20px 20px; font-size: 13.5px; line-height: 1.75; color: #c6d2e0; white-space: pre-wrap; }
+.t-dim { color: #66768a; } .t-ok { color: var(--green); } .t-warn { color: var(--amber); } .t-bad { color: var(--red); } .t-blue { color: var(--blue); }
+.term-note { font: 12px/1.5 var(--mono); color: #66768a; padding: 0 20px 16px; }
+
+/* Sections */
+section { padding: 64px 0; border-top: 1px solid rgba(35, 48, 65, 0.6); }
+.sec-head { margin-bottom: 30px; }
+.sec-head .eyebrow { display: block; margin-bottom: 10px; }
+h2 { font: 800 clamp(26px, 3.4vw, 34px)/1.15 var(--sans); letter-spacing: -0.01em; margin: 0 0 10px; }
+.sec-head p { color: var(--muted); max-width: 760px; margin: 0; font-size: 17px; }
+h3 { font: 700 17px/1.3 var(--sans); margin: 0 0 8px; }
+.grid { display: grid; gap: 18px; }
+.grid > *, .hero .wrap > * { min-width: 0; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 960px) { .g3, .g4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+.card { background: linear-gradient(180deg, var(--surface), rgba(16, 22, 30, 0.6)); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+.card p, .card li { color: #b3bfcd; font-size: 15px; }
+.card ul { margin: 0; padding-left: 18px; }
+.card li { margin: 5px 0; }
+.icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 14px; font: 700 18px/1 var(--mono); }
+.ic-green { background: rgba(62, 230, 168, 0.12); color: var(--green); }
+.ic-blue { background: rgba(88, 183, 255, 0.12); color: var(--blue); }
+.ic-amber { background: rgba(255, 180, 84, 0.13); color: var(--amber); }
+.ic-red { background: rgba(255, 107, 107, 0.12); color: var(--red); }
+
+/* Gallery */
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 960px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .gallery { grid-template-columns: 1fr; } }
+.shot { all: unset; cursor: zoom-in; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform 0.15s, border-color 0.15s; }
+.shot:hover, .shot:focus-visible { transform: translateY(-2px); border-color: #3a4c63; }
+.shot:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.shot img { display: block; width: 100%; height: 210px; object-fit: cover; object-position: top; background: #f0f0f1; }
+.shot .cap { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; font-size: 14px; color: var(--text); }
+.shot .cap span:last-child { color: var(--muted); font: 12px/1.6 var(--mono); white-space: nowrap; }
+.shots-note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+
+/* Lightbox */
+dialog.lb { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; color: var(--text); }
+dialog.lb::backdrop { background: rgba(3, 6, 9, 0.92); }
+.lb-inner { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.lb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border); font: 13px/1.3 var(--mono); color: var(--muted); }
+.lb-bar strong { color: var(--text); font-family: var(--sans); font-size: 15px; }
+.lb-bar .sp { flex: 1; }
+.lb-btn { all: unset; cursor: pointer; font: 600 13px/1 var(--mono); color: var(--text); border: 1px solid var(--border); background: var(--surface); padding: 9px 12px; border-radius: 8px; }
+.lb-btn:hover { background: var(--surface-2); }
+.lb-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.lb-stage { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 6px 16px 24px; }
+.lb-stage img { max-width: min(100%, 1100px); height: auto; border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); cursor: zoom-in; background: #f0f0f1; }
+.lb-stage.zoomed img { max-width: none; width: calc(var(--nat) * 1.6); cursor: zoom-out; }
+
+/* Steps */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+ol.steps li { counter-increment: s; position: relative; padding: 16px 18px 16px 62px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: #c4cfdc; }
+ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font: 700 15px/1 var(--mono); color: #00281a; background: var(--green); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font: 600 12.5px/1.4 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+td { color: #c4cfdc; }
+.ok { color: var(--green); font-family: var(--mono); font-weight: 700; }
+.no { color: var(--red); font-family: var(--mono); font-weight: 700; }
+.warn { color: var(--amber); font-family: var(--mono); font-weight: 700; }
+
+/* Code block */
+.codebox { position: relative; background: #070a0e; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+.codebox pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; color: #cfe3f5; white-space: pre-wrap; word-break: break-word; }
+.codebox .lbl { display: block; font: 600 11.5px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 16px 0; }
+.copy-btn { position: absolute; right: 10px; top: 8px; cursor: pointer; font: 600 11.5px/1 var(--mono); color: var(--muted); border: 1px solid var(--border); background: var(--surface); padding: 6px 9px; border-radius: 7px; }
+.copy-btn:hover { color: var(--text); }
+.codebox pre.hash { word-break: break-all; color: var(--green); font-size: 14.5px; }
+
+/* Callouts */
+.callout { border: 1px solid var(--border); border-left: 4px solid var(--blue); background: var(--surface); border-radius: 10px; padding: 16px 18px; color: #c4cfdc; font-size: 15px; }
+.callout.amber { border-left-color: var(--amber); }
+.callout.red { border-left-color: var(--red); }
+.callout.green { border-left-color: var(--green); }
+.callout p { margin: 6px 0 0; }
+.callout strong { color: var(--text); }
+
+/* FAQ */
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 18px; margin-bottom: 10px; }
+summary { cursor: pointer; padding: 15px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 700 18px/1 var(--mono); color: var(--green); }
+details[open] summary::after { content: "–"; }
+details p { margin: 0 0 16px; color: #b3bfcd; font-size: 15px; }
+
+/* Docs list */
+.doclinks a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); }
+.doclinks a:hover { border-color: #3a4c63; text-decoration: none; }
+.doclinks a span { color: var(--muted); font-size: 14px; }
+
+/* Footer */
+footer { border-top: 1px solid var(--border); padding: 40px 0 54px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: grid; gap: 10px; }
+footer a { color: #a9c9ea; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+	<div class="wrap">
+		<a class="brand" href="#top" aria-label="AI Lens home">
+			<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="#3ee6a8" stroke-width="3"/><circle cx="16" cy="16" r="4.5" fill="#58b7ff"/></svg>
+			AI Lens <span class="pill pill-beta">Beta</span>
+		</a>
+		<nav class="links" aria-label="Page sections">
+			<a href="#features">Features</a>
+			<a href="#screenshots">Screenshots</a>
+			<a href="#install">Install</a>
+			<a href="#safety">Safety</a>
+			<a href="#privacy">Privacy</a>
+			<a href="#verify">Verify</a>
+			<a href="#legal">Legal</a>
+			<a class="gh" href="https://github.com/adim-att/ai-lens-wordpress">GitHub ↗</a>
+		</nav>
+	</div>
+</header>
+
+<div class="beta-banner" role="note">
+	<div class="wrap">
+		<span aria-hidden="true">⚠</span>
+		<div><strong>Beta software.</strong> AI Lens has so far been tested on test sites only, not yet on real, busy websites. It is provided as is, without warranty. Keep backups and try it on a staging copy of your site first. <a href="#legal">Read the disclaimer</a>.</div>
+	</div>
+</div>
+
+<main id="main">
+<div id="top" class="hero">
+	<div class="wrap">
+		<div>
+			<span class="eyebrow">Free &amp; open-source WordPress plugin</span>
+			<h1>See your site the way <span class="grad">AI sees it.</span></h1>
+			<p class="lead">Most AI crawlers don't run JavaScript. They read the raw HTML your server sends. AI Lens shows you exactly what they get, tells you how to fix what's missing, counts who visits, catches impostors, and lets you decide what AI may read.</p>
+			<div class="cta">
+				<a class="btn btn-primary" href="https://github.com/adim-att/ai-lens-wordpress/releases/download/v1.2.0/ai-lens-1.2.0.zip">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+					Download v1.2.0 (beta)
+				</a>
+				<a class="btn" href="https://github.com/adim-att/ai-lens-wordpress">
+					<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+					Source on GitHub
+				</a>
+				<a class="btn" href="https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/user-guide.md">Read the docs</a>
+			</div>
+			<div class="meta" aria-label="Release facts">
+				<span class="chip">version <b>1.2.0</b></span>
+				<span class="chip">released <b>2026-12-17</b></span>
+				<span class="chip">WordPress <b>6.2+</b></span>
+				<span class="chip">PHP <b>7.4+</b></span>
+				<span class="chip">license <b>MIT</b></span>
+				<span class="chip">price <b>free</b></span>
+			</div>
+		</div>
+		<div class="term" aria-label="Example scan result">
+			<div class="term-bar"><i></i><i></i><i></i><span>AI Lens › Scan a page › as ClaudeBot</span></div>
+<pre><span class="t-dim"># https://example.com/kodachi-review/</span>
+<span class="t-blue">HTTP 200</span> · 412 ms · score <span class="t-ok">84/100</span>
+
+<span class="t-ok">✓</span> robots.txt allows ClaudeBot
+<span class="t-ok">✓</span> 1,284 words of readable text
+<span class="t-ok">✓</span> One clear H1 heading
+<span class="t-warn">!</span> No structured data (schema.org)
+  <span class="t-dim">→ add Article data with an SEO plugin</span>
+<span class="t-warn">!</span> 3 of 7 images have no alt text
+
+<span class="t-dim"># https://example.com/shop/ as GPTBot</span>
+<span class="t-bad">✗</span> Turned away (HTTP 403) by <span class="t-warn">Imunify360</span>
+  <span class="t-dim">→ a normal visitor gets the page,</span>
+  <span class="t-dim">  so the block targets bots specifically</span></pre>
+			<div class="term-note">Illustration of what a scan reports. AI Lens runs inside your WordPress admin.</div>
+		</div>
+	</div>
+</div>
+
+<section id="features" aria-labelledby="features-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Features</span>
+			<h2 id="features-h">Everything AI-related, in one lightweight plugin</h2>
+			<p>Four parts: see what AI sees, watch who's reading, decide what AI may read, and quick improvements. Features that change your public pages start switched off.</p>
+		</div>
+		<div class="grid g4">
+			<div class="card">
+				<div class="icon ic-green" aria-hidden="true">◉</div>
+				<h3>See what AI sees</h3>
+				<ul>
+					<li><b>Page scan</b> as a bot and as a visitor, scored 0–100 with a fix for every finding</li>
+					<li><b>Reading view</b>: the exact text AI gets</li>
+					<li><b>Blocker detective</b> names Cloudflare, Imunify360, ModSecurity, Wordfence and others</li>
+					<li><b>Site scan</b> ranks every page</li>
+					<li><b>Ask an AI</b> how it understands a page</li>
+				</ul>
+			</div>
+			<div class="card">
+				<div class="icon ic-blue" aria-hidden="true">≋</div>
+				<h3>Watch who's reading</h3>
+				<ul>
+					<li><b>Activity dashboard</b>: AI bot visits per bot, page and day</li>
+					<li><b>Fake bot detection</b> (opt-in) against published IP lists</li>
+					<li><b>AI referrals</b> from ChatGPT, Perplexity, Claude, Gemini, Copilot…</li>
+					<li><b>Other bots</b> that name themselves</li>
+					<li><b>Weekly email</b> (opt-in)</li>
+				</ul>
+			</div>
+			<div class="card">
+				<div class="icon ic-amber" aria-hidden="true">⛨</div>
+				<h3>Decide what AI may read</h3>
+				<ul>
+					<li><b>19 AI bots</b> labelled training, search or assistant</li>
+					<li>Allow, ask via <code>robots.txt</code>, or block with 403</li>
+					<li>Presets like "block training, allow AI search"</li>
+					<li>Hide blocks or text from AI bots</li>
+					<li>Block whole pages</li>
+				</ul>
+			</div>
+			<div class="card">
+				<div class="icon ic-red" aria-hidden="true">✚</div>
+				<h3>Quick improvements</h3>
+				<ul>
+					<li><b>Quick fixes</b>: description, Open Graph, schema.org (off when an SEO plugin is active)</li>
+					<li><b>AI content label</b> for posts written with or by AI</li>
+					<li>Works with WordPress 7 <b>AI Connectors</b></li>
+					<li>Search engines are never affected</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section id="screenshots" aria-labelledby="shots-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Screenshots</span>
+			<h2 id="shots-h">A look inside the admin</h2>
+			<p>Click any screenshot to enlarge it. In the enlarged view, click the image to zoom further, and use the arrow keys to move between screenshots.</p>
+		</div>
+		<div class="gallery" id="gallery">
+			<button class="shot" data-full="images/scan-summary.png" data-title="Scan summary" data-desc="Score, HTTP status, speed, and words a bot reads compared with a visitor."><img src="images/scan-summary.png" alt="Scan summary with score and word comparison" loading="lazy" width="1078" height="165" /><span class="cap"><span>Scan summary</span><span>1/10</span></span></button>
+			<button class="shot" data-full="images/scan-findings.png" data-title="Findings and fixes" data-desc="Critical, improve, note and good findings, each with a concrete fix."><img src="images/scan-findings.png" alt="List of scan findings with fixes" loading="lazy" width="1078" height="643" /><span class="cap"><span>Findings and fixes</span><span>2/10</span></span></button>
+			<button class="shot" data-full="images/reading-view.png" data-title="Reading view" data-desc="The page with design and scripts removed: exactly the text AI gets."><img src="images/reading-view.png" alt="Reading view showing the page text as a bot sees it" loading="lazy" width="1078" height="662" /><span class="cap"><span>Reading view</span><span>3/10</span></span></button>
+			<button class="shot" data-full="images/ask-ai.png" data-title="Ask an AI" data-desc="Summary, clarity score, answered and missing questions, suggestions."><img src="images/ask-ai.png" alt="Ask an AI result with summary and suggestions" loading="lazy" width="1078" height="416" /><span class="cap"><span>Ask an AI</span><span>4/10</span></span></button>
+			<button class="shot" data-full="images/activity.png" data-title="Activity" data-desc="AI bot visits, blocks, fakes and AI referrals over time (sample data)."><img src="images/activity.png" alt="Activity dashboard with charts and tables" loading="lazy" width="1078" height="2098" /><span class="cap"><span>Activity</span><span>5/10</span></span></button>
+			<button class="shot" data-full="images/site-scan.png" data-title="Site Scan" data-desc="Every page ranked from weakest to strongest."><img src="images/site-scan.png" alt="Site scan results table" loading="lazy" width="1078" height="1114" /><span class="cap"><span>Site Scan</span><span>6/10</span></span></button>
+			<button class="shot" data-full="images/bot-access.png" data-title="Bot Access" data-desc="Allow, ask or block 19 AI bots; presets; live robots.txt status."><img src="images/bot-access.png" alt="Bot Access table with presets" loading="lazy" width="1078" height="2465" /><span class="cap"><span>Bot Access</span><span>7/10</span></span></button>
+			<button class="shot" data-full="images/content-controls.png" data-title="Content Controls" data-desc="Hide blocks or text from AI bots, or block whole pages."><img src="images/content-controls.png" alt="Content Controls page" loading="lazy" width="1078" height="1109" /><span class="cap"><span>Content Controls</span><span>8/10</span></span></button>
+			<button class="shot" data-full="images/settings.png" data-title="Settings" data-desc="Counting, fake bot detection, quick fixes, labels, email, Ask an AI."><img src="images/settings.png" alt="Settings page" loading="lazy" width="1078" height="2257" /><span class="cap"><span>Settings</span><span>9/10</span></span></button>
+			<button class="shot" data-full="images/tools.png" data-title="Tools" data-desc="Safe mode, status, repair and reset."><img src="images/tools.png" alt="Tools page with safe mode and repair buttons" loading="lazy" width="1078" height="1208" /><span class="cap"><span>Tools</span><span>10/10</span></span></button>
+		</div>
+		<p class="shots-note">Screenshots from a local test site running AI Lens 1.2.0 on WordPress 7.2. Activity figures and the AI answer are sample data.</p>
+	</div>
+</section>
+
+<dialog class="lb" id="lightbox" aria-labelledby="lb-title">
+	<div class="lb-inner">
+		<div class="lb-bar">
+			<strong id="lb-title">Screenshot</strong>
+			<span id="lb-desc"></span>
+			<span class="sp"></span>
+			<span id="lb-count"></span>
+			<button class="lb-btn" id="lb-prev" aria-label="Previous screenshot">←</button>
+			<button class="lb-btn" id="lb-next" aria-label="Next screenshot">→</button>
+			<button class="lb-btn" id="lb-zoom" aria-label="Zoom">Zoom</button>
+			<a class="lb-btn" id="lb-open" href="#" target="_blank" rel="noopener">Open ↗</a>
+			<button class="lb-btn" id="lb-close" aria-label="Close">Close ✕</button>
+		</div>
+		<div class="lb-stage" id="lb-stage"><img id="lb-img" src="" alt="" /></div>
+	</div>
+</dialog>
+
+<section id="install" aria-labelledby="install-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Install</span>
+			<h2 id="install-h">Up and running in two minutes</h2>
+			<p>AI Lens is not yet in the WordPress.org directory. Install it from the GitHub release.</p>
+		</div>
+		<div class="grid g2">
+			<ol class="steps">
+				<li><b>Back up your site</b> and, ideally, use a staging copy first. This is beta software.</li>
+				<li>Download <a href="https://github.com/adim-att/ai-lens-wordpress/releases/download/v1.2.0/ai-lens-1.2.0.zip"><code>ai-lens-1.2.0.zip</code></a> and <a href="#verify">verify its checksum</a>.</li>
+				<li>In WordPress, go to <b>Plugins → Add New → Upload Plugin</b>, choose the zip and click <b>Install Now</b>, then <b>Activate</b>.</li>
+				<li>Open <b>AI Lens</b> in the admin menu and run your first scan.</li>
+			</ol>
+			<div class="grid" style="gap:14px">
+				<div class="table-wrap">
+					<table>
+						<thead><tr><th>Requirement</th><th>Version</th></tr></thead>
+						<tbody>
+							<tr><td>WordPress</td><td>6.2 or newer (7.0+ for AI Connectors)</td></tr>
+							<tr><td>PHP</td><td>7.4 or newer, with the <code>dom</code> extension</td></tr>
+							<tr><td>Permissions</td><td>Administrator (<code>manage_options</code>)</td></tr>
+							<tr><td>Outgoing connections</td><td>Only for optional features (see Privacy)</td></tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="callout green"><strong>Activating changes nothing.</strong><p>Every bot stays allowed, and features that add anything to your public pages start switched off until you turn them on.</p></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section id="safety" aria-labelledby="safety-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Safety &amp; stability</span>
+			<h2 id="safety-h">Built not to break your site</h2>
+			<p>The top design rule: AI Lens must never take a website down. Here is how it's built for that.</p>
+		</div>
+		<div class="grid g3">
+			<div class="card"><h3>Crash isolation</h3><p>Every feature that runs on your public site is wrapped. If AI Lens hits an error, the page loads as if AI Lens weren't installed, and the error is shown on the Tools page.</p></div>
+			<div class="card"><h3>Safe mode</h3><p>One click on the Tools page switches off every public-side feature at once. Settings and data are kept.</p></div>
+			<div class="card"><h3>Its own data only</h3><p>One database table and options named <code>ai_lens_*</code>. Repair, clear and reset buttons are on the Tools page. Deleting the plugin removes everything.</p></div>
+			<div class="card"><h3>Never edits files</h3><p>AI Lens never creates, edits or deletes files, including <code>robots.txt</code>. Rules are added to the version WordPress builds on the fly.</p></div>
+			<div class="card"><h3>Search engines untouched</h3><p>Googlebot, Bingbot and other search engines are never blocked, shown different content, or counted.</p></div>
+			<div class="card"><h3>Flood-proof counters</h3><p>Daily row limits and grouping mean made-up requests can't fill your database.</p></div>
+		</div>
+		<div class="callout amber" style="margin-top:18px">
+			<strong>Can't reach your admin?</strong> Add this line to <code>wp-config.php</code>, or rename the <code>wp-content/plugins/ai-lens</code> folder.
+			<div class="codebox"><button class="copy-btn" data-copy="define( 'AI_LENS_SAFE_MODE', true );">copy</button><pre>define( 'AI_LENS_SAFE_MODE', true );</pre></div>
+		</div>
+	</div>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Privacy &amp; data statement</span>
+			<h2 id="privacy-h">No tracking. No cookies. No personal data.</h2>
+			<p>AI Lens stores daily totals only, in your own database. Everything it stores and sends is listed here.</p>
+		</div>
+		<div class="grid g2">
+			<div class="card">
+				<h3>What is stored (in your database)</h3>
+				<ul>
+					<li><b>Daily counters</b>: day, bot or AI app name, page path, count. Kept 30–365 days (default 90).</li>
+					<li><b>Settings</b>, and an optional AI provider API key.</li>
+					<li><b>Optional</b>: public crawler IP lists from OpenAI, Anthropic and Perplexity.</li>
+					<li><b>Scan results</b> for your own pages.</li>
+				</ul>
+			</div>
+			<div class="card">
+				<h3>What is never stored</h3>
+				<ul>
+					<li>IP addresses</li>
+					<li>Cookies or visitor IDs</li>
+					<li>User agents or referrer URLs</li>
+					<li>Anything that identifies a person</li>
+				</ul>
+				<p style="margin-top:12px">AI Lens adds no cookies and no tracking scripts to your pages, and has no telemetry or "phone home".</p>
+			</div>
+		</div>
+		<div class="table-wrap" style="margin-top:18px">
+			<table>
+				<thead><tr><th>Outside service</th><th>When</th><th>What is sent</th></tr></thead>
+				<tbody>
+					<tr><td>openai.com, claude.com, perplexity.com</td><td>Only if you switch on fake bot detection: once a day</td><td>A plain download of their public IP lists. Nothing about your site or visitors.</td></tr>
+					<tr><td>The AI service you choose: WordPress AI Connectors, Anthropic, OpenAI or Mistral</td><td>Only when an administrator clicks "Ask the AI"</td><td>The scanned page's public text, address and title.</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<p style="color:var(--muted);font-size:14px;margin-top:12px">Full details: <a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/privacy.md">privacy.md</a>. This is a technical description, not legal advice.</p>
+	</div>
+</section>
+
+<section id="quality" aria-labelledby="quality-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Testing &amp; quality report</span>
+			<h2 id="quality-h">What was tested, and what wasn't</h2>
+			<p>An honest record for version 1.2.0. Read it before you decide where to run AI Lens.</p>
+		</div>
+		<div class="grid g2">
+			<div class="card">
+				<h3>Test environment</h3>
+				<ul>
+					<li>WordPress 7.2, PHP 8.3, SQLite database (local test site)</li>
+					<li>Admin pages exercised in headless Chrome</li>
+					<li>Earlier version also tried on a temporary hosted test site</li>
+				</ul>
+				<h3 style="margin-top:18px">Automated checks</h3>
+				<div class="table-wrap">
+					<table style="min-width:0">
+						<tbody>
+							<tr><td>WordPress Plugin Check (official)</td><td><span class="ok">0 errors</span> · 3 advisory warnings¹</td></tr>
+							<tr><td>WordPress Coding Standards security rules</td><td><span class="ok">0 issues</span></td></tr>
+							<tr><td>PHP syntax check, all files</td><td><span class="ok">pass</span></td></tr>
+						</tbody>
+					</table>
+				</div>
+				<p style="font-size:13px;color:var(--muted);margin-top:10px">¹ Suggestions to use WordPress's AI Client instead of calling AI providers directly. AI Lens uses the AI Client when available; direct calls remain for WordPress versions before 7.0.</p>
+			</div>
+			<div class="card">
+				<h3>Feature tests performed</h3>
+				<ul>
+					<li>Fresh install, upgrade from earlier versions, uninstall (leaves nothing behind)</li>
+					<li>Every admin page loads without PHP warnings</li>
+					<li>Blocking, robots.txt rules, content hiding, per-page blocking</li>
+					<li>Forced errors: pages kept loading (crash isolation)</li>
+					<li>Safe mode, both button and <code>wp-config.php</code></li>
+					<li>Flood attempts, spoofed proxy headers, out-of-site scan targets</li>
+					<li>robots.txt merging with other plugins, physical files, subfolder installs</li>
+					<li>Settings saving across all pages, API key handling</li>
+				</ul>
+			</div>
+		</div>
+		<div class="grid g2" style="margin-top:18px">
+			<div class="callout amber">
+				<strong>Simulated, not yet tested against the real thing</strong>
+				<p>AI provider answers (local stand-in), crawler IP lists (sample data), and security-tool block pages (imitations of Imunify360, Cloudflare and others).</p>
+			</div>
+			<div class="callout red">
+				<strong>Not yet tested</strong>
+				<p>Real production sites and high traffic · MySQL / MariaDB servers (only SQLite so far) · PHP 7.4 at runtime · multisite · caching plugins and CDNs · real WordPress AI Connectors.</p>
+			</div>
+		</div>
+		<p style="color:var(--muted);font-size:14px;margin-top:14px">Tested something above? Please <a href="https://github.com/adim-att/ai-lens-wordpress/issues/new/choose">report your results</a>. Real-world testing is the most useful help right now.</p>
+	</div>
+</section>
+
+<section id="verify" aria-labelledby="verify-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Verify your download</span>
+			<h2 id="verify-h">SHA-256 checksum</h2>
+			<p>Check that the zip you downloaded is exactly the released file and wasn't altered. Download AI Lens only from this page or the GitHub repository.</p>
+		</div>
+		<div class="codebox">
+			<span class="lbl">ai-lens-1.2.0.zip · SHA-256</span>
+			<button class="copy-btn" data-copy="49b6a49c22891d75522e21ad7591be2ba77c6fc93ca56fc1229be7b164dbb14a">copy</button>
+			<pre class="hash">49b6a49c22891d75522e21ad7591be2ba77c6fc93ca56fc1229be7b164dbb14a</pre>
+		</div>
+		<div class="grid g3" style="margin-top:8px">
+			<div class="codebox"><span class="lbl">Linux</span><pre>sha256sum ai-lens-1.2.0.zip</pre></div>
+			<div class="codebox"><span class="lbl">macOS</span><pre>shasum -a 256 ai-lens-1.2.0.zip</pre></div>
+			<div class="codebox"><span class="lbl">Windows (PowerShell)</span><pre>Get-FileHash .\ai-lens-1.2.0.zip -Algorithm SHA256</pre></div>
+		</div>
+		<p style="color:var(--muted);font-size:14px">The result must match the value above exactly. If it doesn't, don't install it, and report it to <a href="mailto:security@adim.cc">security@adim.cc</a>. The zip is built from the <a href="https://github.com/adim-att/ai-lens-wordpress/tree/v1.2.0"><code>v1.2.0</code></a> source with <code>git archive</code>, without development files.</p>
+	</div>
+</section>
+
+<section id="security" aria-labelledby="security-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Security</span>
+			<h2 id="security-h">Found a vulnerability?</h2>
+			<p>Please report it privately. Don't post it in public issues.</p>
+		</div>
+		<div class="grid g3">
+			<div class="card"><h3>Email</h3><p><a href="mailto:security@adim.cc">security@adim.cc</a></p></div>
+			<div class="card"><h3>GitHub</h3><p><a href="https://github.com/adim-att/ai-lens-wordpress/security/advisories/new">Report a vulnerability</a> privately on GitHub.</p></div>
+			<div class="card"><h3>Policy</h3><p>Acknowledgement within a few days. Only the latest release receives fixes. Reporters are credited unless they prefer not to be. <a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/SECURITY.md">Full policy</a>.</p></div>
+		</div>
+		<div class="card" style="margin-top:18px">
+			<h3>Security measures in the code</h3>
+			<ul>
+				<li>Capability and nonce checks on every admin action</li>
+				<li>All database queries prepared with placeholders</li>
+				<li>All output escaped</li>
+				<li>The scanner can only request your own site (host and port)</li>
+				<li>No files written and no remote code loaded</li>
+				<li>Secret marker so AI Lens's own requests can't be imitated</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<section id="legal" aria-labelledby="legal-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Disclaimer, license &amp; trademarks</span>
+			<h2 id="legal-h">Please read before using AI Lens</h2>
+		</div>
+		<div class="grid g2">
+			<div class="callout red">
+				<strong>No warranty, no liability</strong>
+				<p>AI Lens is provided <b>"as is", without warranty of any kind</b>, under the MIT License. To the fullest extent permitted by law, the author is not liable for any damage or loss from its use. That includes website errors, downtime or data loss; lost traffic, rankings or AI visibility; bots allowed or blocked against your intention; costs of third-party services; and legal or contractual consequences of how you configure it. You are responsible for your configuration, your backups and checking that it suits your site.</p>
+			</div>
+			<div class="callout amber">
+				<strong>What AI Lens does not guarantee</strong>
+				<p>robots.txt is a request, not a lock. Blocking only works on bots that identify themselves. Fake bot detection relies on third-party IP lists that may be incomplete. AI Lens is <b>not a security product</b> and does not protect against attacks. AI answers can be wrong. Statistics are a minimum: cached pages and disguised bots can't be counted.</p>
+			</div>
+			<div class="callout">
+				<strong>Not legal advice</strong>
+				<p>Nothing in AI Lens or its documentation is legal advice, including about the GDPR, the EU AI Act or copyright. Ask a qualified lawyer if you need certainty for your situation.</p>
+			</div>
+			<div class="callout green">
+				<strong>License: MIT</strong>
+				<p>Free to use, change and share, including commercially, as long as you keep the copyright notice and license text. © 2026 <a href="https://github.com/adim-att">Adim</a>. <a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/LICENSE">Read the license</a>.</p>
+			</div>
+		</div>
+		<div class="card" style="margin-top:18px">
+			<h3>Trademarks and independence</h3>
+			<p>OpenAI, ChatGPT, GPTBot, Anthropic, Claude, ClaudeBot, Perplexity, Google, Gemini, Apple, Microsoft, Copilot, Meta, Amazon, Mistral, DuckDuckGo, Cloudflare, Imunify360, Wordfence, Sucuri, SiteGround, Yoast, Rank Math and other names are trademarks of their respective owners. WordPress is a trademark of the WordPress Foundation. They are mentioned only to describe compatibility and behaviour.</p>
+			<p><b>AI Lens is an independent, free, non-commercial, open-source project.</b> It is not affiliated with, sponsored or endorsed by any of these companies or organisations. There is no paid version, paid support or paid features. Support is community-based through <a href="https://github.com/adim-att/ai-lens-wordpress/issues">GitHub Issues</a>, on a best-effort basis.</p>
+			<p>Full text: <a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/DISCLAIMER.md">DISCLAIMER.md</a></p>
+		</div>
+	</div>
+</section>
+
+<section id="faq" aria-labelledby="faq-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">FAQ</span>
+			<h2 id="faq-h">Common questions</h2>
+		</div>
+		<details><summary>Will AI Lens hurt my Google rankings?</summary><p>No. Search engines are never blocked, shown different content or counted. Note that Google's own AI features use the normal Googlebot; blocking "Google-Extended" only affects Gemini training.</p></details>
+		<details><summary>Should I block AI bots or allow them?</summary><p>Blocking <b>training</b> bots keeps your content out of future AI models. Blocking <b>search and assistant</b> bots also means AI answers can't cite or link to you. Many site owners choose "block training, allow AI search".</p></details>
+		<details><summary>Does AI Lens slow down my site?</summary><p>Normal visitors cost a few string comparisons. AI bots and visitors from AI assistants cost one small database write each, after the page has been sent. Scans run only in the admin.</p></details>
+		<details><summary>Does it work with Cloudflare and caching plugins?</summary><p>Mostly. Set the IP source to Cloudflare in Settings if you use it. Pages served straight from a server or CDN cache don't start WordPress, so those visits can't be counted. Scan a page to see what bots really get.</p></details>
+		<details><summary>Does "Ask an AI" cost money?</summary><p>On WordPress 7.0+ it can use the provider you connected in Settings → Connectors. With your own Anthropic, OpenAI or Mistral key, each question is billed to your account, usually a fraction of a cent. Nothing is sent until you click.</p></details>
+		<details><summary>Something looks wrong on my site. What do I do?</summary><p>Switch on safe mode (AI Lens → Tools, or the <code>wp-config.php</code> line in the Safety section), then <a href="https://github.com/adim-att/ai-lens-wordpress/issues/new/choose">open an issue</a> with what you saw.</p></details>
+		<p style="margin-top:14px"><a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/faq.md">More questions in the full FAQ →</a></p>
+	</div>
+</section>
+
+<section id="docs" aria-labelledby="docs-h">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="eyebrow">Documentation &amp; project</span>
+			<h2 id="docs-h">Everything else</h2>
+		</div>
+		<div class="grid g3 doclinks">
+			<a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/user-guide.md">User guide <span>every page, step by step →</span></a>
+			<a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/troubleshooting.md">Troubleshooting <span>scans, rules, caching →</span></a>
+			<a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/docs/how-it-works.md">How it works <span>architecture, hooks →</span></a>
+			<a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/CHANGELOG.md">Changelog <span>version history →</span></a>
+			<a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/CONTRIBUTING.md">Contributing <span>how to help →</span></a>
+			<a href="https://github.com/adim-att/ai-lens-wordpress/releases">All releases <span>downloads →</span></a>
+		</div>
+	</div>
+</section>
+</main>
+
+<footer>
+	<div class="wrap">
+		<div><b style="color:var(--text)">AI Lens</b> <span class="pill pill-beta">Beta</span> · version 1.2.0 · a personal, non-commercial open-source project by <a href="https://github.com/adim-att">Adim</a>.</div>
+		<div>Provided as is, without warranty. Not affiliated with the WordPress Foundation or any AI company. <a href="#legal">Disclaimer</a> · <a href="https://github.com/adim-att/ai-lens-wordpress/blob/main/LICENSE">MIT License</a> · <a href="mailto:security@adim.cc">security@adim.cc</a></div>
+		<div>This page uses no cookies, no analytics and no external resources. Last updated 2026-12-18.</div>
+	</div>
+</footer>
+
+<script>
+(function () {
+	'use strict';
+	var shots = Array.prototype.slice.call(document.querySelectorAll('#gallery .shot'));
+	var dlg = document.getElementById('lightbox');
+	var img = document.getElementById('lb-img');
+	var stage = document.getElementById('lb-stage');
+	var title = document.getElementById('lb-title');
+	var desc = document.getElementById('lb-desc');
+	var count = document.getElementById('lb-count');
+	var openLink = document.getElementById('lb-open');
+	var zoomBtn = document.getElementById('lb-zoom');
+	var current = 0;
+	var opener = null;
+
+	function setZoom(on) {
+		stage.classList.toggle('zoomed', on);
+		zoomBtn.textContent = on ? 'Fit' : 'Zoom';
+		zoomBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+	}
+	function show(i) {
+		current = (i + shots.length) % shots.length;
+		var s = shots[current];
+		img.src = s.getAttribute('data-full');
+		img.alt = s.querySelector('img').alt;
+		title.textContent = s.getAttribute('data-title');
+		desc.textContent = '· ' + s.getAttribute('data-desc');
+		count.textContent = (current + 1) + ' / ' + shots.length;
+		openLink.href = s.getAttribute('data-full');
+		stage.style.setProperty('--nat', (s.querySelector('img').getAttribute('width') || 1000) + 'px');
+		setZoom(false);
+		stage.scrollTop = 0;
+	}
+	shots.forEach(function (s, i) {
+		s.addEventListener('click', function () {
+			opener = s;
+			show(i);
+			if (typeof dlg.showModal === 'function') { dlg.showModal(); } else { window.open(s.getAttribute('data-full'), '_blank'); }
+		});
+	});
+	function close() { if (dlg.open) { dlg.close(); } }
+	dlg.addEventListener('close', function () { img.src = ''; if (opener) { opener.focus(); } });
+	document.getElementById('lb-close').addEventListener('click', close);
+	document.getElementById('lb-prev').addEventListener('click', function () { show(current - 1); });
+	document.getElementById('lb-next').addEventListener('click', function () { show(current + 1); });
+	zoomBtn.addEventListener('click', function () { setZoom(!stage.classList.contains('zoomed')); });
+	img.addEventListener('click', function () { setZoom(!stage.classList.contains('zoomed')); });
+	stage.addEventListener('click', function (e) { if (e.target === stage) { close(); } });
+	dlg.addEventListener('keydown', function (e) {
+		if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
+		if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
+		if (e.key === '+' || e.key === '=') { setZoom(true); }
+		if (e.key === '-') { setZoom(false); }
+	});
+
+	document.querySelectorAll('.copy-btn').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var text = b.getAttribute('data-copy');
+			var done = function () { b.textContent = 'copied'; setTimeout(function () { b.textContent = 'copy'; }, 1500); };
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done, function () { b.textContent = 'select & copy'; });
+			} else { b.textContent = 'select & copy'; }
+		});
+	});
+}());
+</script>
+</body>
+</html>
